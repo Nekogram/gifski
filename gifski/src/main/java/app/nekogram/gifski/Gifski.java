@@ -28,10 +28,6 @@ import androidx.annotation.NonNull;
  */
 public final class Gifski {
 
-    static {
-        System.loadLibrary("gifski_jni");
-    }
-
     private long handle; // native gifski*
 
     /**
@@ -131,7 +127,7 @@ public final class Gifski {
      * @throws IllegalStateException on failed to create encoder
      */
     public Gifski(Settings settings) throws IllegalStateException {
-        handle = nativeNew(settings.width, settings.height, settings.quality, settings.fast, settings.repeat);
+        handle = GifskiNative.nativeNew(settings.width, settings.height, settings.quality, settings.fast, settings.repeat);
         if (handle == 0) {
             throw new IllegalStateException("Failed to create gifski encoder");
         }
@@ -150,7 +146,7 @@ public final class Gifski {
         if (handle == 0) {
             throw new IllegalStateException("Gifski has already been finished");
         }
-        GifskiException.throwIfError(nativeSetMotionQuality(handle, quality));
+        GifskiException.throwIfError(GifskiNative.nativeSetMotionQuality(handle, quality));
     }
 
     /**
@@ -166,7 +162,7 @@ public final class Gifski {
         if (handle == 0) {
             throw new IllegalStateException("Gifski has already been finished");
         }
-        GifskiException.throwIfError(nativeSetLossyQuality(handle, quality));
+        GifskiException.throwIfError(GifskiNative.nativeSetLossyQuality(handle, quality));
     }
 
     /**
@@ -182,7 +178,7 @@ public final class Gifski {
         if (handle == 0) {
             throw new IllegalStateException("Gifski has already been finished");
         }
-        GifskiException.throwIfError(nativeSetExtraEffort(handle, extra));
+        GifskiException.throwIfError(GifskiNative.nativeSetExtraEffort(handle, extra));
     }
 
     /**
@@ -198,7 +194,7 @@ public final class Gifski {
         if (handle == 0) {
             throw new IllegalStateException("Gifski has already been finished");
         }
-        GifskiException.throwIfError(nativeAddFixedColor(handle, Color.red(color), Color.green(color), Color.blue(color)));
+        GifskiException.throwIfError(GifskiNative.nativeAddFixedColor(handle, Color.red(color), Color.green(color), Color.blue(color)));
     }
 
     /**
@@ -231,7 +227,7 @@ public final class Gifski {
         if (bitmap.getConfig() != Bitmap.Config.ARGB_8888) {
             throw new IllegalArgumentException("Bitmap must be ARGB_8888");
         }
-        GifskiException.throwIfError(nativeAddFrameBitmap(handle, frameNumber, bitmap, pts));
+        GifskiException.throwIfError(GifskiNative.nativeAddFrameBitmap(handle, frameNumber, bitmap, pts));
     }
 
     /**
@@ -248,7 +244,7 @@ public final class Gifski {
         if (handle == 0) {
             throw new IllegalStateException("Gifski has already been finished");
         }
-        GifskiException.throwIfError(nativeSetFileOutput(handle, destinationPath));
+        GifskiException.throwIfError(GifskiNative.nativeSetFileOutput(handle, destinationPath));
     }
 
     /**
@@ -265,26 +261,10 @@ public final class Gifski {
      */
     public void finish() throws GifskiException {
         if (handle != 0) {
-            GifskiException.throwIfError(nativeFinish(handle));
+            GifskiException.throwIfError(GifskiNative.nativeFinish(handle));
             handle = 0;
         }
     }
-
-    private static native long nativeNew(int width, int height, int quality, boolean fast, short repeat);
-
-    private static native int nativeSetMotionQuality(long handle, int quality);
-
-    private static native int nativeSetLossyQuality(long handle, int quality);
-
-    private static native int nativeSetExtraEffort(long handle, boolean extra);
-
-    private static native int nativeAddFixedColor(long handle, int r, int g, int b);
-
-    private static native int nativeSetFileOutput(long handle, String path);
-
-    private static native int nativeAddFrameBitmap(long handle, int frameNumber, Bitmap bitmap, double pts);
-
-    private static native int nativeFinish(long handle);
 
     /**
      * Error codes returned by the native gifski encoder.
