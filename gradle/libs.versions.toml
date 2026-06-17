@@ -1,6 +1,6 @@
 [versions]
-agp = "9.0.0"
-annotation = "1.9.1"
+agp = "9.2.1"
+annotation = "1.10.0"
 publish = "2.0.0"
 
 [libraries]

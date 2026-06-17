@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "app.nekogram.gifski"
     compileSdk {
-        version = release(36)
+        version = release(37)
     }
     ndkVersion = "29.0.14206865"
 
