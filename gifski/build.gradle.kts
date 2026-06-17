@@ -61,7 +61,7 @@ publishing {
         create<MavenPublication>("mavenJava") {
             groupId = "app.nekogram.gifski"
             artifactId = "gifski"
-            version = "1.0.0"
+            version = "1.0.1"
 
             afterEvaluate {
                 from(components["release"])
