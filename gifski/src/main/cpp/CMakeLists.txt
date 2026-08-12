@@ -20,6 +20,7 @@ corrosion_import_crate(
         CRATE_TYPES staticlib
         FLAGS $<$<NOT:$<CONFIG:Debug>>:-Z build-std=std,panic_abort -Z build-std-features=>
 )
+corrosion_set_env_vars(gifski RUSTC_BOOTSTRAP=1)
 corrosion_add_target_rustflags(gifski $<$<NOT:$<CONFIG:Debug>>:-Z unstable-options -C panic=immediate-abort -Z location-detail=none -Z fmt-debug=none -C codegen-units=1>)
 
 add_library(${CMAKE_PROJECT_NAME} SHARED gifski_jni.c)
