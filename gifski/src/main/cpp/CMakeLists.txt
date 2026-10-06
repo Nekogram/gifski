@@ -21,7 +21,7 @@ corrosion_import_crate(
         FLAGS $<$<NOT:$<CONFIG:Debug>>:-Z build-std=std,panic_abort -Z build-std-features=>
 )
 corrosion_set_env_vars(gifski RUSTC_BOOTSTRAP=1)
-corrosion_add_target_rustflags(gifski $<$<NOT:$<CONFIG:Debug>>:-Z unstable-options -C panic=immediate-abort -Z location-detail=none -Z fmt-debug=none -C codegen-units=1>)
+corrosion_add_target_rustflags(gifski $<$<NOT:$<CONFIG:Debug>>:-Z unstable-options -C panic=immediate-abort -Z location-detail=none -Z fmt-debug=none -C codegen-units=1 -C lto=fat -C force-unwind-tables=no>)
 
 add_library(${CMAKE_PROJECT_NAME} SHARED gifski_jni.c)
 
@@ -29,8 +29,10 @@ if (NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -O3 -flto)
     target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
     target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -ffunction-sections -fdata-sections)
+    target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -fno-asynchronous-unwind-tables -fno-unwind-tables)
 
     target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
+            -Wl,--no-eh-frame-hdr
             -Wl,--gc-sections
             -Wl,--exclude-libs,ALL
             -Wl,--strip-all
